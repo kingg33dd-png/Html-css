@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Advanced Image Comparison</title>
+
+<style>
+body {
+    margin: 0;
+    background: radial-gradient(circle at center, #0f2a44, #081521);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 100vh;
+}
+
+/* Container */
+.container {
+    position: relative;
+    width: 850px;
+    height: 520px;
+    overflow: hidden;
+    cursor: ew-resize;
+    border-radius: 20px;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.5);
+}
+
+/* Base image ONLY */
+.container > img {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+/* Overlay (this is the mask) */
+.overlay {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 50%;
+    height: 100%;
+    overflow: hidden;
+}
+
+/* Overlay image stays full size behind mask */
+.overlay img {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 850px; /* same as container */
+    height: 100%;
+    object-fit: cover;
+}
+
+/* Divider line */
+.line {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    width: 3px;
+    background: white;
+    left: 50%;
+    transform: translateX(-50%);
+    pointer-events: none;
+}
+
+/* Handle */
+.line::before {
+    content: "";
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: 18px;
+    height: 18px;
+    background: white;
+    border-radius: 50%;
+    box-shadow: 0 0 10px rgba(255,255,255,0.8);
+}
+
+/* Glow */
+.line::after {
+    content: "";
+    position: absolute;
+    left: -5px;
+    top: 0;
+    width: 12px;
+    height: 100%;
+    background: rgba(255,255,255,0.15);
+}
+</style>
+</head>
+
+<body>
+
+<div class="container" id="slider">
+
+    <!-- Base Image (RIGHT side) -->
+    <img src="image1.png" alt="Before">
+
+    <!-- Overlay Image (LEFT side) -->
+    <div class="overlay" id="overlay">
+        <img src="image2.png" alt="After">
+    </div>
+
+    <!-- Divider -->
+    <div class="line" id="line"></div>
+
+</div>
+
+<script>
+const slider = document.getElementById("slider");
+const overlay = document.getElementById("overlay");
+const line = document.getElementById("line");
+
+let isHovering = false;
+let autoX = 0;
+let direction = 1;
+let speed = 0.002;
+
+// Smooth easing
+function easeInOut(t) {
+    return t < 0.5
+        ? 2 * t * t
+        : 1 - Math.pow(-2 * t + 2, 2) / 2;
+}
+
+// Animation loop
+function animate() {
+    if (!isHovering) {
+        autoX += direction * speed;
+
+        if (autoX >= 1) {
+            autoX = 1;
+            direction = -1;
+        }
+        if (autoX <= 0) {
+            autoX = 0;
+            direction = 1;
+        }
+
+        let eased = easeInOut(autoX);
+        updateSlider(eased * slider.offsetWidth);
+    }
+
+    requestAnimationFrame(animate);
+}
+
+// Update UI
+function updateSlider(x) {
+    overlay.style.width = x + "px";
+    line.style.left = x + "px";
+}
+
+// Mouse control
+slider.addEventListener("mousemove", (e) => {
+    isHovering = true;
+
+    const rect = slider.getBoundingClientRect();
+    let x = e.clientX - rect.left;
+
+    x = Math.max(0, Math.min(x, rect.width));
+
+    updateSlider(x);
+});
+
+// Resume auto
+slider.addEventListener("mouseleave", () => {
+    isHovering = false;
+    autoX = overlay.offsetWidth / slider.offsetWidth;
+});
+
+// Start animation
+requestAnimationFrame(animate);
+</script>
+
+</body>
+</html>
